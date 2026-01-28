@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Niveau de stock - M-Shop{% endblock %}
+
+{% block header %}Niveau de stock{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'nouveau_stock' %}" class="btn-primary-custom">
+        <i class="fas fa-plus"></i> Ajouter du stock
+    </a>
+    <a href="{% url 'sortie_stock' %}" class="btn-danger-custom" style="margin-left: 10px;">
+        <i class="fas fa-minus"></i> Sortir du stock
+    </a>
+</div>
+
+<div class="search-box">
+    <form method="get" action="{% url 'niveau_stock' %}">
+        <input type="text" 
+               name="search" 
+               placeholder="Rechercher un produit..." 
+               value="{{ search_query }}"
+               class="form-control">
+    </form>
+</div>
+
+<div class="custom-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Nom du produit</th>
+                <th>Quantité</th>
+                <th>Statut</th>
+                <th>Dernière mise à jour</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if stocks %}
+                {% for stock in stocks %}
+                <tr>
+                    <td>
+                        <strong>{{ stock.produit.nom }}</strong>
+                        <br>
+                        <small style="color: #7f8c8d;">Prix: {{ stock.produit.prix_unitaire }} FCFA</small>
+                    </td>
+                    <td>
+                        <span style="font-size: 20px; font-weight: bold; color: 
+                            {% if stock.quantite > 10 %}#27ae60
+                            {% elif stock.quantite > 0 %}#e67e22
+                            {% else %}#e74c3c{% endif %};">
+                            {{ stock.quantite }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if stock.quantite > 10 %}
+                            <span style="padding: 5px 15px; background-color: #27ae60; color: white; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                <i class="fas fa-check-circle"></i> EN STOCK
+                            </span>
+                        {% elif stock.quantite > 0 %}
+                            <span style="padding: 5px 15px; background-color: #e67e22; color: white; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                <i class="fas fa-exclamation-triangle"></i> STOCK FAIBLE
+                            </span>
+                        {% else %}
+                            <span style="padding: 5px 15px; background-color: #e74c3c; color: white; border-radius: 20px; font-size: 12px; font-weight: bold;">
+                                <i class="fas fa-times-circle"></i> RUPTURE
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="color: #7f8c8d;">
+                        {{ stock.date_mise_a_jour|date:"d/m/Y H:i" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-warehouse" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                        {% if search_query %}
+                            Aucun stock trouvé pour "{{ search_query }}"
+                        {% else %}
+                            Aucun stock enregistré. Ajoutez des produits d'abord !
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Légende -->
+<div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 10px;">
+    <h5 style="margin-bottom: 15px; color: #2c3e50;">
+        <i class="fas fa-info-circle"></i> Légende des statuts
+    </h5>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        <div>
+            <span style="padding: 5px 15px; background-color: #27ae60; color: white; border-radius: 20px; font-size: 12px;">
+                EN STOCK
+            </span>
+            <span style="margin-left: 10px; color: #7f8c8d;">Plus de 10 unités</span>
+        </div>
+        <div>
+            <span style="padding: 5px 15px; background-color: #e67e22; color: white; border-radius: 20px; font-size: 12px;">
+                STOCK FAIBLE
+            </span>
+            <span style="margin-left: 10px; color: #7f8c8d;">Entre 1 et 10 unités</span>
+        </div>
+        <div>
+            <span style="padding: 5px 15px; background-color: #e74c3c; color: white; border-radius: 20px; font-size: 12px;">
+                RUPTURE
+            </span>
+            <span style="margin-left: 10px; color: #7f8c8d;">0 unité</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

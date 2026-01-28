@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter un utilisateur - M-Shop{% endblock %}
+
+{% block header %}Ajouter un nouvel utilisateur{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="custom-table" style="padding: 30px;">
+            <div style="margin-bottom: 20px;">
+                <a href="{% url 'liste_utilisateurs' %}" class="btn-primary-custom" style="display: inline-block; text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+            </div>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <h4 style="margin-bottom: 20px; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;">
+                    <i class="fas fa-user"></i> Informations du compte
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ user_form.username.id_for_label }}">
+                                <i class="fas fa-user"></i> {{ user_form.username.label }}
+                            </label>
+                            {{ user_form.username }}
+                            {% if user_form.username.errors %}
+                                <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                                    {{ user_form.username.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ user_form.email.id_for_label }}">
+                                <i class="fas fa-envelope"></i> {{ user_form.email.label }}
+                            </label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}
+                                <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                                    {{ user_form.email.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ user_form.first_name.id_for_label }}">
+                                <i class="fas fa-user"></i> {{ user_form.first_name.label }}
+                            </label>
+                            {{ user_form.first_name }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ user_form.last_name.id_for_label }}">
+                                <i class="fas fa-user"></i> {{ user_form.last_name.label }}
+                            </label>
+                            {{ user_form.last_name }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ user_form.password.id_for_label }}">
+                                <i class="fas fa-lock"></i> {{ user_form.password.label }}
+                            </label>
+                            {{ user_form.password }}
+                            {% if user_form.password.errors %}
+                                <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                                    {{ user_form.password.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ user_form.confirm_password.id_for_label }}">
+                                <i class="fas fa-lock"></i> {{ user_form.confirm_password.label }}
+                            </label>
+                            {{ user_form.confirm_password }}
+                            {% if user_form.confirm_password.errors %}
+                                <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                                    {{ user_form.confirm_password.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center;">
+                                {{ user_form.is_staff }}
+                                <span style="margin-left: 10px;">{{ user_form.is_staff.label }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center;">
+                                {{ user_form.is_active }}
+                                <span style="margin-left: 10px;">{{ user_form.is_active.label }}</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <h4 style="margin: 30px 0 20px 0; color: #2c3e50; border-bottom: 2px solid #27ae60; padding-bottom: 10px;">
+                    <i class="fas fa-id-card"></i> Informations du profil
+                </h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.telephone.id_for_label }}">
+                                <i class="fas fa-phone"></i> {{ profil_form.telephone.label }}
+                            </label>
+                            {{ profil_form.telephone }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.poste.id_for_label }}">
+                                <i class="fas fa-briefcase"></i> {{ profil_form.poste.label }}
+                            </label>
+                            {{ profil_form.poste }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.date_embauche.id_for_label }}">
+                                <i class="fas fa-calendar"></i> {{ profil_form.date_embauche.label }}
+                            </label>
+                            {{ profil_form.date_embauche }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.photo.id_for_label }}">
+                                <i class="fas fa-image"></i> {{ profil_form.photo.label }}
+                            </label>
+                            {{ profil_form.photo }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ profil_form.adresse.id_for_label }}">
+                        <i class="fas fa-map-marker-alt"></i> {{ profil_form.adresse.label }}
+                    </label>
+                    {{ profil_form.adresse }}
+                </div>
+                
+                <button type="submit" class="btn-success-custom" style="padding: 12px 30px; font-size: 16px; margin-top: 20px;">
+                    <i class="fas fa-save"></i> Créer l'utilisateur
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .btn-success-custom {
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

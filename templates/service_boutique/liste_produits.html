@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des produits - M-Shop{% endblock %}
+
+{% block header %}Liste des produits{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'enregistrer_produit' %}" class="btn-primary-custom">
+        <i class="fas fa-plus"></i> Ajouter un nouveau produit
+    </a>
+</div>
+
+<div class="search-box">
+    <form method="get" action="{% url 'liste_produits' %}">
+        <input type="text" 
+               name="search" 
+               placeholder="Rechercher un produit..." 
+               value="{{ search_query }}"
+               class="form-control">
+    </form>
+</div>
+
+<div class="custom-table">
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prix unitaire</th>
+                <th>Quantité en stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if produits %}
+                {% for produit in produits %}
+                <tr>
+                    <td>
+                        <strong>{{ produit.nom }}</strong>
+                        {% if produit.description %}
+                        <br>
+                        <small style="color: #7f8c8d;">{{ produit.description|truncatewords:10 }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ produit.prix_unitaire }} FCFA</td>
+                    <td>
+                        {% with stock=produit.stock_set.first %}
+                            {% if stock %}
+                                <span style="padding: 5px 10px; background-color: 
+                                    {% if stock.quantite > 10 %}#27ae60
+                                    {% elif stock.quantite > 0 %}#e67e22
+                                    {% else %}#e74c3c{% endif %}; 
+                                    color: white; border-radius: 5px; font-weight: bold;">
+                                    {{ stock.quantite }}
+                                </span>
+                            {% else %}
+                                <span style="padding: 5px 10px; background-color: #95a5a6; color: white; border-radius: 5px;">
+                                    0
+                                </span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <a href="{% url 'modifier_produit' produit.id %}" class="btn-primary-custom" style="padding: 6px 12px; font-size: 13px; text-decoration: none; display: inline-block;">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                        <form method="post" action="{% url 'supprimer_produit' produit.id %}" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-danger-custom" style="padding: 6px 12px; font-size: 13px;">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                        {% if search_query %}
+                            Aucun produit trouvé pour "{{ search_query }}"
+                        {% else %}
+                            Aucun produit enregistré. Commencez par ajouter un produit !
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

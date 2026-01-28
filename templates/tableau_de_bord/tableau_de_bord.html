@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de bord - M-Shop{% endblock %}
+
+{% block header %}Tableau de bord M-Shop{% endblock %}
+
+{% block content %}
+<!-- Phrase animée -->
+<div class="animated-banner">
+    <div class="banner-content">
+        <i class="fas fa-shield-alt"></i>
+        <span class="animated-text">Gérez vos stocks en toute sécurité !</span>
+    </div>
+</div>
+
+<div class="dashboard-cards">
+    <!-- Carte Ventes -->
+    <div class="stat-card blue">
+        <h2>{{ total_ventes }}</h2>
+        <p>Ventes</p>
+        <a href="{% url 'liste_ventes' %}" class="more-info">
+            Plus d'info <i class="fas fa-arrow-circle-right"></i>
+        </a>
+    </div>
+    
+    <!-- Carte Taux de rebond -->
+    <div class="stat-card green">
+        <h2>{{ taux_rebond }}%</h2>
+        <p>de rebond</p>
+        <a href="#" class="more-info">
+            More info <i class="fas fa-info-circle"></i>
+        </a>
+    </div>
+    
+    <!-- Carte Produits en stock -->
+    <div class="stat-card orange">
+        <h2>{{ produits_en_stock }}</h2>
+        <p>produits en stock</p>
+        <a href="{% url 'niveau_stock' %}" class="more-info">
+            More info <i class="fas fa-info-circle"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Section Statistiques supplémentaires -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="custom-table">
+            <div style="padding: 20px; background-color: #f8f9fa;">
+                <h4 style="margin: 0; color: #2c3e50;">
+                    <i class="fas fa-chart-line"></i> Aperçu rapide
+                </h4>
+            </div>
+            <div style="padding: 20px;">
+                <p style="color: #7f8c8d; margin-bottom: 20px;">
+                    Bienvenue sur votre tableau de bord M-Shop. Vous pouvez gérer vos produits, votre stock et vos ventes depuis le menu latéral.
+                </p>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div style="padding: 15px; background-color: #ecf0f1; border-radius: 8px;">
+                            <i class="fas fa-box" style="font-size: 24px; color: #3498db;"></i>
+                            <h5 style="margin: 10px 0 5px 0;">Gestion des produits</h5>
+                            <p style="margin: 0; font-size: 14px; color: #7f8c8d;">
+                                Ajoutez et consultez vos produits
+                            </p>
+                            <a href="{% url 'liste_produits' %}" class="btn-primary-custom mt-2" style="display: inline-block; font-size: 14px; padding: 8px 15px;">
+                                Voir les produits
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div style="padding: 15px; background-color: #ecf0f1; border-radius: 8px;">
+                            <i class="fas fa-warehouse" style="font-size: 24px; color: #27ae60;"></i>
+                            <h5 style="margin: 10px 0 5px 0;">Gestion du stock</h5>
+                            <p style="margin: 0; font-size: 14px; color: #7f8c8d;">
+                                Suivez vos niveaux de stock
+                            </p>
+                            <a href="{% url 'niveau_stock' %}" class="btn-success-custom mt-2" style="display: inline-block; font-size: 14px; padding: 8px 15px;">
+                                Voir le stock
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div style="padding: 15px; background-color: #ecf0f1; border-radius: 8px;">
+                            <i class="fas fa-shopping-cart" style="font-size: 24px; color: #e67e22;"></i>
+                            <h5 style="margin: 10px 0 5px 0;">Ventes</h5>
+                            <p style="margin: 0; font-size: 14px; color: #7f8c8d;">
+                                Consultez l'historique des ventes
+                            </p>
+                            <a href="{% url 'liste_ventes' %}" class="btn-primary-custom mt-2" style="display: inline-block; font-size: 14px; padding: 8px 15px; background-color: #e67e22;">
+                                Voir les ventes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon profil - M-Shop{% endblock %}
+
+{% block header %}Mon profil{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <!-- Carte de profil -->
+        <div class="profile-card">
+            <div class="profile-header">
+                {% if profil.photo %}
+                    <img src="{{ profil.photo.url }}" alt="{{ request.user.username }}" class="profile-avatar">
+                {% else %}
+                    <div class="profile-avatar-placeholder">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                {% endif %}
+                <h3>{{ request.user.get_full_name|default:request.user.username }}</h3>
+                <p style="color: #7f8c8d;">@{{ request.user.username }}</p>
+                
+                {% if request.user.is_staff %}
+                    <span class="badge-admin">
+                        <i class="fas fa-crown"></i> Administrateur
+                    </span>
+                {% endif %}
+            </div>
+            
+            <div class="profile-info">
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div>
+                        <strong>Email</strong>
+                        <p>{{ request.user.email|default:"Non renseigné" }}</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <i class="fas fa-phone"></i>
+                    <div>
+                        <strong>Téléphone</strong>
+                        <p>{{ profil.telephone|default:"Non renseigné" }}</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <i class="fas fa-briefcase"></i>
+                    <div>
+                        <strong>Poste</strong>
+                        <p>{{ profil.poste|default:"Non renseigné" }}</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i>
+                    <div>
+                        <strong>Date d'embauche</strong>
+                        <p>{{ profil.date_embauche|date:"d/m/Y"|default:"Non renseignée" }}</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Adresse</strong>
+                        <p>{{ profil.adresse|default:"Non renseignée" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <!-- Formulaire de modification -->
+        <div class="custom-table" style="padding: 30px;">
+            <h4 style="margin-bottom: 20px; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;">
+                <i class="fas fa-edit"></i> Modifier mes informations
+            </h4>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.telephone.id_for_label }}">
+                                <i class="fas fa-phone"></i> {{ profil_form.telephone.label }}
+                            </label>
+                            {{ profil_form.telephone }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.poste.id_for_label }}">
+                                <i class="fas fa-briefcase"></i> {{ profil_form.poste.label }}
+                            </label>
+                            {{ profil_form.poste }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.date_embauche.id_for_label }}">
+                                <i class="fas fa-calendar"></i> {{ profil_form.date_embauche.label }}
+                            </label>
+                            {{ profil_form.date_embauche }}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ profil_form.photo.id_for_label }}">
+                                <i class="fas fa-image"></i> {{ profil_form.photo.label }}
+                            </label>
+                            {{ profil_form.photo }}
+                            {% if profil.photo %}
+                                <div style="margin-top: 10px;">
+                                    <img src="{{ profil.photo.url }}" alt="Photo actuelle" style="width: 100px; height: 100px; object-fit: cover; border-radius: 10px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ profil_form.adresse.id_for_label }}">
+                        <i class="fas fa-map-marker-alt"></i> {{ profil_form.adresse.label }}
+                    </label>
+                    {{ profil_form.adresse }}
+                </div>
+                
+                <div style="display: block; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn-success-custom" style="padding: 12px 30px; font-size: 16px;">
+                        <i class="fas fa-save"></i> Enregistrer les modifications
+                    </button>
+                    
+                    {% if profil.photo %}
+                    <form method="post" action="{% url 'supprimer_photo_profil' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-danger-custom" style="padding: 12px 30px; font-size: 16px; margin-top: 7px;" 
+                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer votre photo de profil ?');">
+                            <i class="fas fa-trash"></i> Supprimer la photo
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        text-align: center;
+        color: white;
+    }
+    
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 5px solid white;
+        object-fit: cover;
+        margin-bottom: 15px;
+    }
+    
+    .profile-avatar-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        border: 5px solid white;
+        background: rgba(255,255,255,0.3);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    
+    .profile-header h3 {
+        margin: 10px 0 5px 0;
+        font-size: clamp(20px, 4vw, 24px);
+    }
+    
+    @media (max-width: 768px) {
+        .profile-avatar,
+        .profile-avatar-placeholder {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .profile-avatar-placeholder {
+            font-size: 36px;
+        }
+    }
+    
+    .badge-admin {
+        display: inline-block;
+        padding: 5px 15px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 20px;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+    
+    .profile-info {
+        padding: 20px;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        padding: 15px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .info-item i {
+        font-size: 20px;
+        color: #667eea;
+        margin-right: 15px;
+        margin-top: 5px;
+    }
+    
+    .info-item strong {
+        display: block;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .info-item p {
+        margin: 0;
+        color: #7f8c8d;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    
+    .btn-success-custom {
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+         width:100%;
+    }
+    
+    .btn-danger-custom {
+        background-color: #e74c3c;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        width:100%;
+        
+    }
+</style>
+{% endblock %}

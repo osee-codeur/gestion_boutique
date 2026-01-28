@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouveau stock - M-Shop{% endblock %}
+
+{% block header %}Ajouter du stock{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="custom-table" style="padding: 30px;">
+            <div style="margin-bottom: 20px;">
+                <a href="{% url 'niveau_stock' %}" class="btn-primary-custom" style="display: inline-block; text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i> Retour au niveau de stock
+                </a>
+            </div>
+            
+            <div style="background-color: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #2196f3;">
+                <i class="fas fa-info-circle" style="color: #2196f3;"></i>
+                <strong>Info :</strong> Cette action va <strong>ajouter</strong> la quantité saisie au stock existant du produit sélectionné.
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.produit.id_for_label }}">
+                        <i class="fas fa-box"></i> {{ form.produit.label }}
+                    </label>
+                    {{ form.produit }}
+                    {% if form.produit.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.produit.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.quantite.id_for_label }}">
+                        <i class="fas fa-sort-numeric-up"></i> {{ form.quantite.label }}
+                    </label>
+                    {{ form.quantite }}
+                    {% if form.quantite.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.quantite.errors }}
+                        </div>
+                    {% endif %}
+                    <small style="color: #7f8c8d; display: block; margin-top: 5px;">
+                        Entrez le nombre d'unités à ajouter au stock actuel
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn-success-custom" style="padding: 12px 30px; font-size: 16px;">
+                    <i class="fas fa-plus-circle"></i> Ajouter au stock
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

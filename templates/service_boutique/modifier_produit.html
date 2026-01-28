@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier un produit - M-Shop{% endblock %}
+
+{% block header %}Modifier le produit{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="custom-table" style="padding: 30px;">
+            <div style="margin-bottom: 20px;">
+                <a href="{% url 'liste_produits' %}" class="btn-primary-custom" style="display: inline-block; text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i> Retour à la liste
+                </a>
+            </div>
+            
+            <div style="background-color: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #ffc107;">
+                <i class="fas fa-info-circle" style="color: #ffc107;"></i>
+                <strong>Modification :</strong> Vous êtes en train de modifier le produit "<strong>{{ produit.nom }}</strong>"
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.nom.id_for_label }}">
+                        <i class="fas fa-box"></i> {{ form.nom.label }}
+                    </label>
+                    {{ form.nom }}
+                    {% if form.nom.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.nom.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.prix_unitaire.id_for_label }}">
+                        <i class="fas fa-money-bill-wave"></i> {{ form.prix_unitaire.label }}
+                    </label>
+                    {{ form.prix_unitaire }}
+                    {% if form.prix_unitaire.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.prix_unitaire.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.description.id_for_label }}">
+                        <i class="fas fa-align-left"></i> {{ form.description.label }}
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.description.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <button type="submit" class="btn-success-custom" style="padding: 12px 30px; font-size: 16px;">
+                    <i class="fas fa-save"></i> Mettre à jour le produit
+                </button>
+                
+                <a href="{% url 'liste_produits' %}" class="btn-primary-custom" style="padding: 12px 30px; font-size: 16px; background-color: #95a5a6; text-decoration: none; display: inline-block; margin-left: 10px;">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    
+    .btn-success-custom {
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    
+    .btn-primary-custom {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

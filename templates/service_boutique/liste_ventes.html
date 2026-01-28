@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des ventes - M-Shop{% endblock %}
+
+{% block header %}Liste des ventes{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'sortie_stock' %}" class="btn-primary-custom">
+        <i class="fas fa-plus"></i> Nouvelle vente
+    </a>
+</div>
+
+<!-- Filtres -->
+<div class="custom-table" style="padding: 20px; margin-bottom: 20px;">
+    <h5 style="margin-bottom: 15px; color: #2c3e50;">
+        <i class="fas fa-filter"></i> Filtres
+    </h5>
+    <form method="get" action="{% url 'liste_ventes' %}">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Ventes journalières</label>
+                    <input type="date" name="date" class="form-control" value="{{ date_filter }}">
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Ventes mensuelles</label>
+                    <div style="display: flex; gap: 10px;">
+                        <select name="mois" class="form-control">
+                            <option value="">-- Choisir --</option>
+                            <option value="1" {% if mois_filter == "1" %}selected{% endif %}>Janvier</option>
+                            <option value="2" {% if mois_filter == "2" %}selected{% endif %}>Février</option>
+                            <option value="3" {% if mois_filter == "3" %}selected{% endif %}>Mars</option>
+                            <option value="4" {% if mois_filter == "4" %}selected{% endif %}>Avril</option>
+                            <option value="5" {% if mois_filter == "5" %}selected{% endif %}>Mai</option>
+                            <option value="6" {% if mois_filter == "6" %}selected{% endif %}>Juin</option>
+                            <option value="7" {% if mois_filter == "7" %}selected{% endif %}>Juillet</option>
+                            <option value="8" {% if mois_filter == "8" %}selected{% endif %}>Août</option>
+                            <option value="9" {% if mois_filter == "9" %}selected{% endif %}>Septembre</option>
+                            <option value="10" {% if mois_filter == "10" %}selected{% endif %}>Octobre</option>
+                            <option value="11" {% if mois_filter == "11" %}selected{% endif %}>Novembre</option>
+                            <option value="12" {% if mois_filter == "12" %}selected{% endif %}>Décembre</option>
+                        </select>
+                        <input type="number" name="annee" placeholder="Année" class="form-control" value="{{ annee_filter }}" min="2020" max="2030">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label>Ventes annuelles</label>
+                    <input type="number" name="annee" placeholder="Année" class="form-control" value="{{ annee_filter }}" min="2020" max="2030">
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px;">
+            <button type="submit" class="btn-primary-custom" style="padding: 10px 25px;">
+                <i class="fas fa-search"></i> Rechercher
+            </button>
+            <a href="{% url 'liste_ventes' %}" class="btn-primary-custom" style="background-color: #95a5a6; padding: 10px 25px; text-decoration: none; display: inline-block; margin-left: 10px;">
+                <i class="fas fa-redo"></i> Réinitialiser
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tableau des ventes -->
+<div class="custom-table">
+    <div style="padding: 15px; background-color: #f8f9fa; display: flex; justify-content: space-between; align-items: center;">
+        <h5 style="margin: 0;">
+            {% if date_filter %}
+                Ventes du {{ date_filter }}
+            {% elif mois_filter and annee_filter %}
+                Ventes de {{ mois_filter }}/{{ annee_filter }}
+            {% elif annee_filter %}
+                Ventes de l'année {{ annee_filter }}
+            {% else %}
+                Toutes les ventes
+            {% endif %}
+        </h5>
+        <div>
+            <a href="{% url 'exporter_ventes_excel' %}?date={{ date_filter }}&mois={{ mois_filter }}&annee={{ annee_filter }}" class="btn-success-custom" style="padding: 8px 15px; font-size: 13px; text-decoration: none; display: inline-block;">
+                <i class="fas fa-file-excel"></i> Excel
+            </a>
+            <a href="{% url 'exporter_ventes_pdf' %}?date={{ date_filter }}&mois={{ mois_filter }}&annee={{ annee_filter }}" class="btn-danger-custom" style="padding: 8px 15px; font-size: 13px; margin-left: 5px; text-decoration: none; display: inline-block;">
+                <i class="fas fa-file-pdf"></i> PDF
+            </a>
+        </div>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Nom produit</th>
+                <th>Prix unitaire</th>
+                <th>Quantité</th>
+                <th>Total</th>
+                <th>Vendeur</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if ventes %}
+                {% for vente in ventes %}
+                <tr style="cursor: pointer;" onclick="window.location='{% url 'detail_vente' vente.id %}';" onmouseover="this.style.backgroundColor='#e8f4f8'" onmouseout="this.style.backgroundColor=''">
+                    <td>{{ vente.date_vente|date:"d/m/Y H:i" }}</td>
+                    <td><strong>{{ vente.produit.nom }}</strong></td>
+                    <td>{{ vente.prix_unitaire }} FCFA</td>
+                    <td style="text-align: center;">
+                        <span style="padding: 5px 10px; background-color: #3498db; color: white; border-radius: 5px; font-weight: bold;">
+                            {{ vente.quantite }}
+                        </span>
+                    </td>
+                    <td style="font-weight: bold; color: #27ae60;">
+                        {{ vente.total }} FCFA
+                    </td>
+                    <td style="color: #7f8c8d;">
+                        {{ vente.utilisateur.username|default:"Admin" }}
+                    </td>
+                </tr>
+                {% endfor %}
+                
+                <tr style="background-color: #f8f9fa; font-weight: bold;">
+                    <td colspan="3" style="text-align: right;">TOTAL :</td>
+                    <td style="text-align: center;">
+                        {{ ventes|length }} vente(s)
+                    </td>
+                    <td colspan="2" style="color: #27ae60; font-size: 18px;">
+                        {{ total_montant }} FCFA
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                        <i class="fas fa-shopping-cart" style="font-size: 48px; margin-bottom: 15px; display: block;"></i>
+                        Aucune vente enregistrée pour cette période
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

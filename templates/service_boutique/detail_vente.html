@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail de la vente - M-Shop{% endblock %}
+
+{% block header %}Détail de la vente #{{ vente.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div style="margin-bottom: 20px;">
+            <a href="{% url 'liste_ventes' %}" class="btn-primary-custom" style="display: inline-block; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Retour aux ventes
+            </a>
+        </div>
+        
+        <!-- Carte de détail -->
+        <div class="detail-card">
+            <div class="detail-header">
+                <h3><i class="fas fa-receipt"></i> Facture de vente</h3>
+                <span class="badge-success">
+                    <i class="fas fa-check-circle"></i> Vente confirmée
+                </span>
+            </div>
+            
+            <div class="detail-body">
+                <!-- Informations générales -->
+                <div class="info-section">
+                    <h4><i class="fas fa-info-circle"></i> Informations générales</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Numéro de vente :</strong>
+                            <span>#{{ vente.id }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Date et heure :</strong>
+                            <span>{{ vente.date_vente|date:"d/m/Y à H:i" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Vendeur :</strong>
+                            <span>{{ vente.utilisateur.username|default:"Admin" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Détails du produit -->
+                <div class="info-section">
+                    <h4><i class="fas fa-box"></i> Détails du produit</h4>
+                    <div class="product-details">
+                        <div class="product-card">
+                            <div class="product-icon">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="product-info">
+                                <h5>{{ vente.produit.nom }}</h5>
+                                {% if vente.produit.description %}
+                                <p>{{ vente.produit.description }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Détails financiers -->
+                <div class="info-section">
+                    <h4><i class="fas fa-calculator"></i> Détails financiers</h4>
+                    <table class="financial-table">
+                        <tr>
+                            <td><strong>Prix unitaire :</strong></td>
+                            <td class="text-right">{{ vente.prix_unitaire }} FCFA</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Quantité vendue :</strong></td>
+                            <td class="text-right">{{ vente.quantite }}</td>
+                        </tr>
+                        <tr class="separator">
+                            <td colspan="2"></td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>TOTAL :</strong></td>
+                            <td class="text-right"><strong>{{ vente.total }} FCFA</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <!-- Actions -->
+                <div class="info-section">
+                    <h4><i class="fas fa-tools"></i> Actions</h4>
+                    <div class="action-buttons">
+                        <button class="btn-action btn-print" onclick="window.print()">
+                            <i class="fas fa-print"></i> Imprimer
+                        </button>
+                        <a href="{% url 'telecharger_vente_pdf' vente.id %}" class="btn-action btn-download" style="text-decoration: none;">
+                            <i class="fas fa-download"></i> Télécharger PDF
+                        </a>
+                        <button class="btn-action btn-email" onclick="showEmailModal()">
+                            <i class="fas fa-envelope"></i> Envoyer par email
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Modal pour l'email -->
+                <div id="emailModal" class="email-modal" style="display: none;">
+                    <div class="email-modal-content">
+                        <div class="email-modal-header">
+                            <h4><i class="fas fa-envelope"></i> Envoyer la facture par email</h4>
+                            <button class="close-modal" onclick="closeEmailModal()">&times;</button>
+                        </div>
+                        <form method="post" action="{% url 'envoyer_vente_email' vente.id %}">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="email">Adresse email du destinataire :</label>
+                                <input type="email" name="email" id="email" class="form-control" placeholder="exemple@email.com" required>
+                            </div>
+                            <div class="modal-buttons">
+                                <button type="submit" class="btn-action btn-send">
+                                    <i class="fas fa-paper-plane"></i> Envoyer
+                                </button>
+                                <button type="button" class="btn-action btn-cancel" onclick="closeEmailModal()">
+                                    Annuler
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-footer">
+                <p><i class="fas fa-info-circle"></i> Cette vente a été enregistrée le {{ vente.date_vente|date:"d F Y à H:i" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .detail-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    
+    .detail-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .detail-header h3 {
+        margin: 0;
+        font-size: clamp(18px, 4vw, 24px);
+    }
+    
+    .badge-success {
+        background: rgba(255,255,255,0.2);
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-size: clamp(12px, 2.5vw, 14px);
+    }
+    
+    @media (max-width: 768px) {
+        .detail-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .product-card {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .product-icon {
+            margin: 0 0 15px 0;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .btn-action {
+            width: 100%;
+        }
+    }
+    
+    .detail-body {
+        padding: 30px;
+    }
+    
+    .info-section {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #ecf0f1;
+    }
+    
+    .info-section:last-child {
+        border-bottom: none;
+    }
+    
+    .info-section h4 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 18px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    
+    .info-item {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .info-item strong {
+        display: block;
+        color: #7f8c8d;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .info-item span {
+        color: #2c3e50;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    
+    .product-card {
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 10px;
+    }
+    
+    .product-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 20px;
+    }
+    
+    .product-icon i {
+        font-size: 36px;
+        color: white;
+    }
+    
+    .product-info h5 {
+        margin: 0 0 5px 0;
+        color: #2c3e50;
+        font-size: 20px;
+    }
+    
+    .product-info p {
+        margin: 0;
+        color: #7f8c8d;
+        font-size: 14px;
+    }
+    
+    .financial-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .financial-table tr {
+        border-bottom: 1px solid #ecf0f1;
+    }
+    
+    .financial-table td {
+        padding: 15px;
+        font-size: 16px;
+    }
+    
+    .financial-table .text-right {
+        text-align: right;
+    }
+    
+    .financial-table .separator td {
+        padding: 5px;
+        border: none;
+    }
+    
+    .financial-table .total-row {
+        background: #f8f9fa;
+        border-top: 2px solid #3498db;
+    }
+    
+    .financial-table .total-row td {
+        font-size: 20px;
+        color: #27ae60;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-action {
+        flex: 1;
+        min-width: 150px;
+        padding: 15px 20px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: white;
+    }
+    
+    .btn-print {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    }
+    
+    .btn-print:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+    
+    .btn-download {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+    
+    .btn-download:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+    }
+    
+    .btn-email {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    }
+    
+    .btn-email:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+    }
+    
+    .detail-footer {
+        background: #f8f9fa;
+        padding: 20px 30px;
+        text-align: center;
+        color: #7f8c8d;
+    }
+    
+    .detail-footer p {
+        margin: 0;
+    }
+    
+    .btn-primary-custom {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+    
+    @media print {
+        .btn-primary-custom,
+        .action-buttons {
+            display: none;
+        }
+    }
+    
+    /* Modal Email */
+    .email-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+    
+    .email-modal-content {
+        background: white;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .email-modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 15px 15px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .email-modal-header h4 {
+        margin: 0;
+        font-size: 18px;
+    }
+    
+    .close-modal {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 28px;
+        cursor: pointer;
+        line-height: 1;
+    }
+    
+    .email-modal form {
+        padding: 30px;
+    }
+    
+    .email-modal .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .email-modal .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    
+    .email-modal .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    
+    .email-modal .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .modal-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .btn-send {
+        flex: 1;
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    }
+    
+    .btn-cancel {
+        flex: 1;
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+    }
+</style>
+
+<script>
+    function showEmailModal() {
+        document.getElementById('emailModal').style.display = 'flex';
+    }
+    
+    function closeEmailModal() {
+        document.getElementById('emailModal').style.display = 'none';
+    }
+    
+    // Fermer avec Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeEmailModal();
+        }
+    });
+</script>
+{% endblock %}

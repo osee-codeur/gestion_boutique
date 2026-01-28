@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Sortir de stock - M-Shop{% endblock %}
+
+{% block header %}Sortir de stock (Vente){% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Formulaire de sortie -->
+    <div class="col-md-6">
+        <div class="custom-table" style="padding: 30px;">
+            <h4 style="margin-bottom: 20px; color: #2c3e50;">
+                <i class="fas fa-shopping-cart"></i> Enregistrer une vente
+            </h4>
+            
+            <div style="background-color: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #ffc107;">
+                <i class="fas fa-exclamation-triangle" style="color: #ffc107;"></i>
+                <strong>Attention :</strong> Cette action va <strong>retirer</strong> la quantité du stock et enregistrer une vente.
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.produit.id_for_label }}">
+                        <i class="fas fa-box"></i> {{ form.produit.label }}
+                    </label>
+                    {{ form.produit }}
+                    {% if form.produit.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.produit.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.quantite.id_for_label }}">
+                        <i class="fas fa-sort-numeric-down"></i> {{ form.quantite.label }}
+                    </label>
+                    {{ form.quantite }}
+                    {% if form.quantite.errors %}
+                        <div style="color: #e74c3c; font-size: 13px; margin-top: 5px;">
+                            {{ form.quantite.errors }}
+                        </div>
+                    {% endif %}
+                    <small style="color: #7f8c8d; display: block; margin-top: 5px;">
+                        Entrez la quantité vendue
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn-danger-custom" style="padding: 12px 30px; font-size: 16px; width: 100%;">
+                    <i class="fas fa-minus-circle"></i> Enregistrer la vente
+                </button>
+            </form>
+            
+            <div style="margin-top: 20px;">
+                <a href="{% url 'niveau_stock' %}" class="btn-primary-custom" style="display: inline-block; text-decoration: none; width: 100%; text-align: center;">
+                    <i class="fas fa-arrow-left"></i> Retour au stock
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stock disponible -->
+    <div class="col-md-6">
+        <div class="custom-table">
+            <div style="padding: 20px; background-color: #34495e; color: white;">
+                <h4 style="margin: 0;">
+                    <i class="fas fa-warehouse"></i> Stock disponible
+                </h4>
+            </div>
+            <div style="max-height: 500px; overflow-y: auto;">
+                <table style="width: 100%;">
+                    <thead style="position: sticky; top: 0; background-color: #ecf0f1;">
+                        <tr>
+                            <th style="padding: 12px;">Produit</th>
+                            <th style="padding: 12px; text-align: center;">Quantité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if produits_stock %}
+                            {% for item in produits_stock %}
+                            <tr style="border-bottom: 1px solid #ecf0f1;">
+                                <td style="padding: 12px;">
+                                    <strong>{{ item.produit.nom }}</strong>
+                                    <br>
+                                    <small style="color: #7f8c8d;">{{ item.produit.prix_unitaire }} FCFA</small>
+                                </td>
+                                <td style="padding: 12px; text-align: center;">
+                                    <span style="padding: 5px 15px; 
+                                        background-color: {% if item.quantite > 10 %}#27ae60{% elif item.quantite > 0 %}#e67e22{% else %}#e74c3c{% endif %}; 
+                                        color: white; border-radius: 15px; font-weight: bold;">
+                                        {{ item.quantite }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="2" style="text-align: center; padding: 40px; color: #7f8c8d;">
+                                    Aucun produit en stock
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
